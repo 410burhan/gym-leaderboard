@@ -32,8 +32,33 @@ jobs:
           DATABASE_URL: "sqlite:///:memory:"
           SUPABASE_URL: "https://test-project.supabase.co"
 
+  frontend-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          # Placeholder values - this only proves the app compiles.
+          VITE_API_URL: http://localhost:8000
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder
+
   build-images:
-    needs: backend-tests
+    needs: [backend-tests, frontend-build]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
@@ -64,5 +89,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      # To actually deploy from here, add a push-to-registry step (ECR/Docker Hub)
-      # plus a deploy step for wherever you're hosting - see README "Deploying" section.
+  # Render and Vercel have auto-deploy turned off; this is what deploys them,
+  # and only after everything above is green on main.
+  # Secrets: RENDER_DEPLOY_HOOK, VERCEL_DEPLOY_HOOK
+  deploy:
+    needs: [backend-tests, frontend-build, build-images]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy backend (Render)
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK }}"
+
+      - name: Deploy frontend (Vercel)
+        run: curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"
