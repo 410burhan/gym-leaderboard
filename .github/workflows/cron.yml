@@ -1,0 +1,34 @@
+# Scheduled jobs for push notifications. Needs two repository secrets
+# (Settings -> Secrets and variables -> Actions):
+#   BACKEND_URL  e.g. https://settogether-api.onrender.com   (no trailing slash)
+#   CRON_SECRET  same value as the CRON_SECRET env var on Render
+name: scheduled-jobs
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # 01:00 UTC = 7pm Central (8pm in summer): streak reminders
+    - cron: "0 14 * * *"  # 14:00 UTC = 8am Central (9am in summer): challenge winners
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "streaks or challenges"
+        required: true
+        default: streaks
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call the backend
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          SCHEDULE: ${{ github.event.schedule }}
+          MANUAL_JOB: ${{ github.event.inputs.job }}
+        run: |
+          if [ -n "$MANUAL_JOB" ]; then JOB="$MANUAL_JOB"
+          elif [ "$SCHEDULE" = "0 1 * * *" ]; then JOB=streaks
+          else JOB=challenges; fi
+          # Render's free tier sleeps, so the first request can take ~1 minute.
+          curl -fsS --retry 4 --retry-delay 20 --retry-all-errors --max-time 120 \
+            -X POST -H "X-Cron-Secret: $CRON_SECRET" "$BACKEND_URL/cron/$JOB"

@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from app.database import get_db
 from app.auth import get_current_user, CurrentUser
 from app import models, schemas
+from app.services.serialize import workouts_out
 
 router = APIRouter(prefix="/profiles", tags=["profiles"])
 
@@ -139,13 +140,14 @@ def get_user_workouts(
     if not profile:
         raise HTTPException(status_code=404, detail="Profile not found")
 
-    return (
+    rows = (
         db.query(models.WorkoutLog)
         .filter_by(user_id=profile.id)
         .order_by(models.WorkoutLog.logged_on.desc(), models.WorkoutLog.created_at.desc())
         .limit(30)
         .all()
     )
+    return workouts_out(db, rows, user.user_id)
 
 
 @router.get("/{username}/posts", response_model=list[schemas.PostOut])

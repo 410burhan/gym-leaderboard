@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.auth import get_current_user, CurrentUser
 from app import models, schemas
+from app.services.serialize import workouts_out
 
 router = APIRouter(prefix="/feed", tags=["feed"])
 
@@ -30,12 +31,13 @@ def get_feed(
         .all()
     )
 
+    outs = workouts_out(db, [w for w, _ in rows], user.user_id)
     return [
         schemas.FeedEntry(
-            workout=workout,
+            workout=out,
             username=profile.username,
             display_name=profile.display_name,
             avatar_url=profile.avatar_url,
         )
-        for workout, profile in rows
+        for out, (_, profile) in zip(outs, rows)
     ]

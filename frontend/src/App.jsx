@@ -10,6 +10,11 @@ import PostFeed from "./pages/PostFeed";
 import NewPost from "./pages/NewPost";
 import PostDetail from "./pages/PostDetail";
 import Search from "./pages/Search";
+import LogWorkout from "./pages/LogWorkout";
+import WorkoutDetail from "./pages/WorkoutDetail";
+import Challenges from "./pages/Challenges";
+import ChallengeDetail from "./pages/ChallengeDetail";
+import Buddies from "./pages/Buddies";
 import "./App.css";
 
 function RequireAuth({ children }) {
@@ -49,6 +54,11 @@ function Shell() {
       >
         <Route path="/" element={<Feed />} />
         <Route path="/search" element={<Search />} />
+        <Route path="/log" element={<LogWorkout />} />
+        <Route path="/workouts/:id" element={<WorkoutDetail />} />
+        <Route path="/challenges" element={<Challenges />} />
+        <Route path="/challenges/:id" element={<ChallengeDetail />} />
+        <Route path="/buddies" element={<Buddies />} />
         <Route path="/u/:username" element={<Profile />} />
         <Route path="/posts" element={<PostFeed />} />
         <Route path="/posts/new" element={<NewPost />} />

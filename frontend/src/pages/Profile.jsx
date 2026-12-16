@@ -4,6 +4,9 @@ import { api } from "../lib/api";
 import { useProfile } from "../lib/ProfileContext";
 import PostCard from "../components/PostCard";
 import Avatar from "../components/Avatar";
+import StatsPanel from "../components/StatsPanel";
+import WorkoutCard from "../components/WorkoutCard";
+import NotificationsToggle from "../components/NotificationsToggle";
 
 export default function Profile() {
   const { username } = useParams();
@@ -88,24 +91,22 @@ export default function Profile() {
         </button>
       )}
 
+      {isOwnProfile && <NotificationsToggle />}
+
+      <StatsPanel username={username} isOwn={!!isOwnProfile} />
+
       <h2 className="section-heading">Recent workouts</h2>
       {workouts.length === 0 ? (
         <p className="empty-text">No workouts logged yet.</p>
       ) : (
         <ul className="feed-list">
           {workouts.map((w) => (
-            <li key={w.id} className="feed-card feed-card-compact">
-              <span className="feed-detail">
-                <strong>{w.body_part}</strong>
-                {w.duration_minutes ? ` \u00b7 ${w.duration_minutes}m` : ""}
-              </span>
-              <span className="feed-date">{w.logged_on}</span>
-            </li>
+            <WorkoutCard key={w.id} workout={w} showAuthor={false} />
           ))}
         </ul>
       )}
 
-      <h2 className="section-heading">PRs</h2>
+      <h2 className="section-heading">PR videos</h2>
       {posts.length === 0 ? (
         <p className="empty-text">No PRs posted yet.</p>
       ) : (

@@ -29,6 +29,8 @@ export default defineConfig({
         // itself, so data always stays fresh while the app still loads
         // instantly and works offline for navigation.
         globPatterns: ["**/*.{js,css,html,ico,png,svg}"],
+        // Handles web push + notification clicks (public/push-sw.js).
+        importScripts: ["/push-sw.js"],
       },
     }),
   ],

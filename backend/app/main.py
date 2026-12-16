@@ -1,10 +1,31 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import profiles, follows, workouts, feed, posts, likes, comments
+from app.routers import (
+    profiles, follows, workouts, feed, posts, likes, comments,
+    workout_social, templates, stats, challenges, checkins, buddies, push,
+)
 
-app = FastAPI(title="Gym Social API")
+log = logging.getLogger("startup")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Create new tables / add new columns. Failing here shouldn't take the API
+    # down (e.g. DB briefly unreachable) - log it and keep serving.
+    try:
+        from app import migrate
+        migrate.run()
+    except Exception:
+        log.exception("schema migration failed")
+    yield
+
+
+app = FastAPI(title="Gym Social API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -14,13 +35,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(profiles.router)
-app.include_router(follows.router)
-app.include_router(workouts.router)
-app.include_router(feed.router)
-app.include_router(posts.router)
-app.include_router(likes.router)
-app.include_router(comments.router)
+for r in (
+    profiles, follows, workouts, feed, posts, likes, comments,
+    workout_social, templates, stats, challenges, checkins, buddies, push,
+):
+    app.include_router(r.router)
 
 
 @app.get("/health")
