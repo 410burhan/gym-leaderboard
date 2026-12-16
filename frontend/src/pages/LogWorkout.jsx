@@ -191,6 +191,16 @@ export default function LogWorkout() {
     });
   }
 
+  // ---- cancel ----
+
+  const dirty = muscles.length > 0 || cardio || exercises.length > 0 || media.length > 0 || notes.trim() !== "" || templateName.trim() !== "";
+
+  function cancel() {
+    if (busy) return; // don't abandon a half-finished upload
+    if (dirty && !window.confirm("Discard this workout? Nothing will be logged.")) return;
+    navigate("/");
+  }
+
   // ---- submit ----
 
   function buildSets() {
@@ -242,7 +252,12 @@ export default function LogWorkout() {
 
   return (
     <div className="log-page">
-      <h1>Log workout</h1>
+      <div className="row-between">
+        <h1>Log workout</h1>
+        <button className="btn-secondary cancel-top" onClick={cancel} disabled={!!busy}>
+          <X size={15} style={{ verticalAlign: -3 }} /> Cancel
+        </button>
+      </div>
       <p className="subtitle">Pick what you hit, add your lifts, attach a photo or video.</p>
 
       <section className="panel log-section">
@@ -363,6 +378,7 @@ export default function LogWorkout() {
 
       {error && <p className="error-text">{error}</p>}
       <button className="log-submit" onClick={submit} disabled={!!busy}>{busy || "Log workout"}</button>
+      <button className="btn-secondary log-cancel" onClick={cancel} disabled={!!busy}>Cancel</button>
 
       {(restEnd || exercises.length > 0) && (
       <div className="rest-bar">
