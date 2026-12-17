@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     # Both come from your Supabase project.
     database_url: str  # "Connect" button (top of dashboard) -> Connection String -> Session pooler
     supabase_url: str  # Project Settings -> API -> Project URL. Used to verify JWTs via Supabase's JWKS endpoint.
+    supabase_anon_key: str = ""  # same public anon key the frontend uses; enables sign-in by username
     cors_origins: str = "http://localhost:5173"
 
     # Web push (optional - push is simply off when the keys are empty).
