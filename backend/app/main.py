@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.routers import (
     profiles, follows, workouts, feed, posts, likes, comments,
-    workout_social, templates, stats, challenges, checkins, buddies, push,
+    workout_social, templates, stats, challenges, checkins, buddies, push, login,
 )
 
 log = logging.getLogger("startup")
@@ -37,7 +37,7 @@ app.add_middleware(
 
 for r in (
     profiles, follows, workouts, feed, posts, likes, comments,
-    workout_social, templates, stats, challenges, checkins, buddies, push,
+    workout_social, templates, stats, challenges, checkins, buddies, push, login,
 ):
     app.include_router(r.router)
 
